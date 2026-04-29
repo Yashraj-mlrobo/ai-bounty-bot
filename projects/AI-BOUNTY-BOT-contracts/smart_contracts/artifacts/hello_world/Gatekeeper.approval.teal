@@ -1,0 +1,66 @@
+#pragma version 11
+#pragma typetrack false
+
+// algopy.arc4.ARC4Contract.approval_program() -> uint64:
+main:
+    // smart_contracts/hello_world/contract.py:4
+    // class Gatekeeper(ARC4Contract):
+    txn NumAppArgs
+    bz main___algopy_default_create@5
+    pushbytes 0x28adf31e // method "unlock_data(pay)string"
+    txna ApplicationArgs 0
+    match main_unlock_data_route@3
+    err
+
+main_unlock_data_route@3:
+    // smart_contracts/hello_world/contract.py:6
+    // @abimethod
+    txn OnCompletion
+    !
+    txn ApplicationID
+    &&
+    assert
+    b unlock_data
+
+main___algopy_default_create@5:
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// smart_contracts.hello_world.contract.Gatekeeper.unlock_data[routing]() -> void:
+unlock_data:
+    // smart_contracts/hello_world/contract.py:6
+    // @abimethod
+    txn GroupIndex
+    pushint 1
+    -
+    dup
+    gtxns TypeEnum
+    pushint 1 // pay
+    ==
+    assert // transaction type is pay
+    // smart_contracts/hello_world/contract.py:11-12
+    // # 1. Verify the payment is sent to the smart contract address
+    // assert payment.receiver == Global.current_application_address, "Payment must be sent to the Gatekeeper."
+    dup
+    gtxns Receiver
+    global CurrentApplicationAddress
+    ==
+    assert // Payment must be sent to the Gatekeeper.
+    // smart_contracts/hello_world/contract.py:14-15
+    // # 2. Verify the micro-transaction amount (1 ALGO = 1,000,000 microALGOs)
+    // assert payment.amount >= 1_000_000, "Insufficient funds. Minimum 1 ALGO required."
+    gtxns Amount
+    pushint 1000000
+    >=
+    assert // Insufficient funds. Minimum 1 ALGO required.
+    // smart_contracts/hello_world/contract.py:6
+    // @abimethod
+    pushbytes 0x151f7c75002c554e4c4f434b45443a205b5365637572655f526f7574655f436f6f7264696e617465735f5837395f5934325d
+    log
+    pushint 1
+    return
