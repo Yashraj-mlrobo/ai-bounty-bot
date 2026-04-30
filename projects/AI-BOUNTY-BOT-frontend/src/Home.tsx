@@ -21,7 +21,7 @@ export default function Home() {
     setIsAgentLoading(true)
     try {
       // 1. Get the modern AlgoKit v3 Client and bind your wallet
-      const algorand = algokit.AlgorandClient.defaultLocalNet()
+      const algorand = algokit.AlgorandClient.testNet()
       algorand.setDefaultSigner({ signer: transactionSigner, addr: activeAddress } as any)
 
       // 2. Initialize the Factory (This is the V3 way to handle fresh contracts)
@@ -62,62 +62,120 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center p-4 font-sans">
-      <div className="bg-gray-900 border border-gray-700 rounded-xl p-8 max-w-md w-full shadow-2xl">
-        
-        <h1 className="text-3xl font-bold text-white text-center mb-2">
-          AI Bounty Bot
-        </h1>
-        <p className="text-gray-400 text-center mb-6 text-sm">x402 Agentic Commerce Flow</p>
-        
-        {/* Wallet Connect Button & Modal */}
-        <div className="flex flex-col items-center justify-center mb-8">
-          <button
-            onClick={() => setOpenWalletModal(true)}
-            className="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-6 rounded-lg transition-colors mb-2"
-          >
-            {activeAddress ? "Wallet Connected ✅" : "Connect Wallet"}
-          </button>
-          
-          <ConnectWallet 
-            openModal={openWalletModal} 
-            closeModal={() => setOpenWalletModal(false)} 
-          />
+    <div className="min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900 via-[#050505] to-[#050505] flex flex-col font-sans text-white">
+      
+      {/* Background Glow */}
+      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+      {/* NAVBAR */}
+      <nav className="relative z-20 w-full border-b border-white/[0.05] bg-[#050505]/50 backdrop-blur-xl px-6 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center font-bold shadow-lg shadow-blue-500/20">X</div>
+          <span className="font-bold tracking-widest text-sm uppercase">X402.Gateway</span>
         </div>
-
-        {/* AI TERMINAL UI (Only fully visible if wallet is connected) */}
-        <div className="mt-4 p-4 bg-gray-800 rounded-lg border border-gray-600 text-white w-full">
-          <h2 className="text-lg font-bold mb-4 flex items-center">
-            🤖 Agent Terminal
-          </h2>
-          
-          <div className="bg-black p-4 rounded font-mono text-sm mb-4">
-            <p className="text-green-400">&gt; System Status: Online</p>
-            <p className="text-green-400">&gt; Target: Secure Route Data</p>
-            
-            {unlockedData ? (
-               <p className="text-yellow-400 font-bold mt-2">&gt; {unlockedData}</p>
-            ) : (
-               <p className="text-red-400 mt-2">&gt; ERROR: PAYWALL DETECTED. 1 ALGO REQUIRED.</p>
-            )}
+        <div className="hidden md:flex items-center gap-8 text-xs font-medium text-gray-400">
+          <a href="#" className="hover:text-white transition-colors tracking-wide">Documentation</a>
+          <a href="#" className="hover:text-white transition-colors tracking-wide">Protocol</a>
+          <div className="flex items-center gap-2 bg-white/[0.03] px-3 py-1.5 rounded-full border border-white/[0.08]">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+            System Online
           </div>
+        </div>
+      </nav>
 
-          {!unlockedData && (
-            <button 
-              onClick={triggerAgentPayment}
-              disabled={isAgentLoading || !activeAddress}
-              className={`w-full font-bold py-3 px-4 rounded transition-colors ${
-                !activeAddress 
-                  ? "bg-gray-700 text-gray-500 cursor-not-allowed" 
-                  : "bg-blue-600 hover:bg-blue-500 text-white"
+      {/* MAIN CONTENT (Your Terminal) */}
+      <main className="flex-grow flex flex-col items-center justify-center p-6 relative z-10 w-full max-w-lg mx-auto">
+        <div className="w-full bg-white/[0.02] backdrop-blur-2xl border border-white/[0.08] rounded-3xl p-8 shadow-2xl">
+          
+          {/* Wallet Section */}
+          <div className="flex flex-col items-center mb-8">
+            <button
+              onClick={() => setOpenWalletModal(true)}
+              className={`group relative overflow-hidden px-8 py-3 rounded-full font-bold transition-all duration-300 ${
+                activeAddress 
+                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" 
+                : "bg-white text-black hover:scale-105 active:scale-95"
               }`}
             >
-              {isAgentLoading ? "Authorizing Txn..." : "Authorize 1 ALGO Payment"}
+              <span className="relative z-10 flex items-center gap-2">
+                {activeAddress ? (
+                  <>Connected: {activeAddress.substring(0, 4)}...{activeAddress.substring(activeAddress.length - 4)}</>
+                ) : (
+                  "Connect Wallet"
+                )}
+              </span>
             </button>
-          )}
-        </div>
+            <ConnectWallet openModal={openWalletModal} closeModal={() => setOpenWalletModal(false)} />
+          </div>
 
-      </div>
+          {/* AI Terminal Section */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-1">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">System_Output</label>
+              <div className="flex gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-red-500/20"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/20"></div>
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/20"></div>
+              </div>
+            </div>
+
+            <div className="relative group">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/30 to-indigo-600/30 rounded-2xl opacity-0 group-hover:opacity-100 transition duration-500 blur-sm"></div>
+              <div className="relative bg-[#0a0a0a] border border-white/[0.05] rounded-2xl p-6 font-mono text-sm leading-relaxed shadow-inner min-h-[140px]">
+                <div className="space-y-3">
+                  <p className="text-blue-400/80 font-bold flex items-center gap-3">
+                    <span className="text-[9px] opacity-40">01</span>
+                    SYSTEM_INIT: ONLINE
+                  </p>
+                  <p className="text-blue-400/80 font-bold flex items-center gap-3">
+                    <span className="text-[9px] opacity-40">02</span>
+                    TARGET_PROTOCOL: SECURE_DATA_FETCH
+                  </p>
+                  
+                  <div className="pt-4 mt-4 border-t border-white/[0.05]">
+                    {unlockedData ? (
+                       <p className="text-emerald-400 font-bold flex items-start gap-3">
+                         <span className="text-[9px] opacity-40 mt-1">03</span>
+                         <span>&gt; ACCESS_GRANTED: {unlockedData}</span>
+                       </p>
+                    ) : (
+                       <p className="text-rose-500/90 font-bold flex items-start gap-3 animate-pulse">
+                         <span className="text-[9px] opacity-40 mt-1">03</span>
+                         <span>&gt; ERROR: PAYWALL_ENFORCED. REQUIRE_1_ALGO.</span>
+                       </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Button */}
+            {!unlockedData && (
+              <button 
+                onClick={triggerAgentPayment}
+                disabled={isAgentLoading || !activeAddress}
+                className={`w-full mt-6 py-4 rounded-2xl font-bold tracking-wide transition-all duration-500 ${
+                  !activeAddress 
+                    ? "bg-white/[0.02] text-gray-600 cursor-not-allowed border border-white/[0.05]" 
+                    : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] active:scale-[0.98]"
+                }`}
+              >
+                {isAgentLoading ? "Processing Transaction..." : "Unlock Agent Intelligence"}
+              </button>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* FOOTER */}
+      <footer className="relative z-20 border-t border-white/[0.05] bg-black/40 py-8 mt-auto text-center">
+        <p className="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-bold">
+          Built for the Algorand Hackathon
+        </p>
+        <p className="text-[10px] text-gray-600 tracking-wider mt-2">
+          Empowering Agentic Commerce on Web3
+        </p>
+      </footer>
     </div>
   )
 }
